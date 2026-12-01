@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Panel meteorológico para San Rafael, General Alvear y Malargüe, Mendoza. Pronóstico, radar, satélite y alertas oficiales.">
+  <title>SurClima | Centro meteorológico del sur de Mendoza</title>
+  <link rel="preconnect" href="https://api.open-meteo.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="SurClima inicio"><span class="brand-mark">SC</span><span><strong>SUR<span>CLIMA</span></strong><small>CENTRO METEOROLÓGICO · MENDOZA</small></span></a>
+    <div class="top-status"><span class="live-dot"></span><span id="connectionStatus">CONECTANDO DATOS</span><span class="top-divider"></span><span id="clock">--:--</span></div>
+  </header>
+
+  <main class="page" id="inicio">
+    <section class="intro-row">
+      <div><p class="eyebrow">MONITOREO REGIONAL / SUR DE MENDOZA</p><h1>Tiempo y alertas<br><em>en tiempo real</em></h1><p class="intro-copy">Información meteorológica para el oasis sur. Pronóstico, precipitación y evolución de nubosidad en un solo lugar.</p></div>
+      <div class="updated-card"><span class="tiny-label">ÚLTIMA ACTUALIZACIÓN</span><strong id="updatedAt">Esperando datos…</strong><button class="refresh-btn" id="refreshBtn" type="button">↻ Actualizar ahora</button></div>
+    </section>
+
+    <section class="town-grid" id="townCards" aria-label="Clima por localidad">
+      <article class="town-card loading-card"><span class="tiny-label">SAN RAFAEL</span><div class="skeleton"></div></article>
+      <article class="town-card loading-card"><span class="tiny-label">GENERAL ALVEAR</span><div class="skeleton"></div></article>
+      <article class="town-card loading-card"><span class="tiny-label">MALARGÜE</span><div class="skeleton"></div></article>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><p class="eyebrow">CENTRO DE AVISOS</p><h2>Alertas y condiciones de riesgo</h2></div><a class="text-link" href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Avisos oficiales SMN ↗</a></div>
+      <div class="alert-layout">
+        <div class="alert-panel" id="alertPanel"><div class="panel-loading">Consultando condiciones…</div></div>
+        <aside class="official-panel"><div class="official-icon">!</div><div><span class="tiny-label">FUENTE OFICIAL</span><h3>Advertencias del SMN</h3><p>Consultá los avisos oficiales vigentes para Mendoza. Esta web no reemplaza las alertas ni las instrucciones de Defensa Civil.</p><a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener" class="outline-link">Abrir alertas del SMN ↗</a></div></aside>
+      </div>
+      <p class="disclaimer">Los indicadores de esta página son orientativos y se calculan a partir de variables de pronóstico. No detectan granizo ni confirman la presencia o trayectoria de una celda de tormenta.</p>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><p class="eyebrow">OBSERVACIÓN METEOROLÓGICA</p><h2>Radar de precipitaciones</h2><p class="section-subtitle">Ecos de precipitación recientes sobre el mapa regional.</p></div><span class="source-pill">RAINVIEWER · RADAR</span></div>
+      <div class="map-shell"><div id="radarMap" aria-label="Mapa de radar de precipitaciones"></div><div class="map-overlay-label"><span class="live-dot"></span> RADAR · ANIMACIÓN</div><div class="map-legend"><span><i class="legend-rain"></i> Precipitación detectada</span><small id="radarTime">Cargando imágenes…</small></div></div>
+      <p class="source-note">Radar: RainViewer. La disponibilidad y cobertura dependen de los radares de origen; la ausencia de ecos no garantiza que no llueva. <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Fuente y condiciones de uso ↗</a></p>
+    </section>
+
+    <section class="section-block satellite-section">
+      <div class="section-heading"><div><p class="eyebrow">OBSERVACIÓN DESDE EL ESPACIO</p><h2>Satélite · evolución de nubes</h2><p class="section-subtitle">Imágenes GeoColor GOES-19 para Sudamérica austral.</p></div><span class="source-pill">NOAA / GOES-19</span></div>
+      <div class="satellite-frame"><iframe title="Animación satelital GOES-19 Sudamérica sur" src="https://www.star.nesdis.noaa.gov/goes/sector_band.php?band=GEOCOLOR&amp;length=12&amp;sat=G19&amp;sector=ssa" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+      <p class="source-note">La imagen satelital se actualiza aproximadamente cada 10 minutos. Es una vista regional, no un radar de lluvia ni una herramienta oficial de emergencia. Crédito: CIRA / NOAA. <a href="https://www.star.nesdis.noaa.gov/goes/sector_band.php?band=GEOCOLOR&amp;length=12&amp;sat=G19&amp;sector=ssa" target="_blank" rel="noopener">Abrir satélite directamente ↗</a></p>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><p class="eyebrow">PERSPECTIVA SEMANAL</p><h2>Pronóstico de 7 días</h2><p class="section-subtitle">Elegí una localidad para consultar su evolución.</p></div><select id="forecastTown" class="town-select" aria-label="Seleccionar localidad"><option value="sanrafael">San Rafael</option><option value="alvear">General Alvear</option><option value="malargue">Malargüe</option></select></div>
+      <div class="forecast-table-wrap"><div class="forecast-table" id="forecastTable"><div class="panel-loading">Cargando pronóstico…</div></div></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><p class="eyebrow">VIGILANCIA REGIONAL</p><h2>Condiciones en localidades cercanas</h2><p class="section-subtitle">Comparación de lluvia, tormentas y viento previstos.</p></div></div>
+      <div class="tracking-grid" id="trackingGrid"><div class="panel-loading">Analizando localidades…</div></div>
+    </section>
+
+    <footer class="footer"><div class="brand footer-brand"><span class="brand-mark">SC</span><span><strong>SUR<span>CLIMA</span></strong><small>SUR DE MENDOZA</small></span></div><p>Datos meteorológicos: Open-Meteo · Radar: RainViewer · Satélite: CIRA / NOAA · Mapa: OpenStreetMap.</p><p class="footer-warning">Herramienta informativa. Ante alertas oficiales, seguí siempre las indicaciones del SMN y las autoridades locales.</p></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
